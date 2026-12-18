@@ -5,8 +5,8 @@ import { useParams } from "@/lib/router";
 import { Star, Send, CheckCircle, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { getDeliveryLink, submitReview } from "@/services/reviewService";
-import { products } from "@/data/products";
+import { getDeliveryLinkAction, submitReviewAction } from "@/serverActions/reviews";
+import type { PublicDeliveryLink } from "@/lib/reviews.server";
 
 const logo = "/assets/logo.webp";
 
@@ -17,26 +17,43 @@ const RateDelivery = () => {
   const [comment, setComment] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
-
-  const link = id ? getDeliveryLink(id) : undefined;
-  const product = link ? products.find((p) => p.id === link.productId) : undefined;
+  const [link, setLink] = useState<PublicDeliveryLink | null>(null);
+  const [loadingLink, setLoadingLink] = useState(true);
+  const [sending, setSending] = useState(false);
 
   useEffect(() => {
-    if (!link) {
-      setError("El enlace de valoración no es válido o ha expirado.");
-    } else if (link.used) {
-      setError("Ya valoraste esta entrega. ¡Gracias por tu opinión!");
-    }
-  }, [link]);
+    if (!id) return;
+    let active = true;
+    getDeliveryLinkAction(id).then((result) => {
+      if (!active) return;
+      if (!result) setError("El enlace de valoración no es válido o ha expirado.");
+      else if (result.used) setError("Ya valoraste esta entrega. ¡Gracias por tu opinión!");
+      else setLink(result);
+      setLoadingLink(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [id]);
 
-  const handleSubmit = () => {
-    if (!link || !id || rating === 0) return;
-
-    submitReview(id, link.productId, link.clientName, rating, comment);
-    setSubmitted(true);
+  const handleSubmit = async () => {
+    if (!link || !id || rating === 0 || sending) return;
+    setSending(true);
+    const result = await submitReviewAction(id, rating, comment);
+    setSending(false);
+    if (result.ok) setSubmitted(true);
+    else setError(result.error);
   };
 
   const ratingLabels = ["", "Malo", "Regular", "Bueno", "Muy bueno", "¡Excelente!"];
+
+  if (loadingLink && !error) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+        <p className="text-muted-foreground">Cargando...</p>
+      </div>
+    );
+  }
 
   if (error) {
     return (
@@ -84,17 +101,16 @@ const RateDelivery = () => {
         </div>
 
         {/* Product info */}
-        {product && (
+        {link?.productName && (
           <div className="flex items-center gap-4 bg-card border border-border rounded-xl p-4 mb-8">
-            <img
-              src={product.image}
-              alt={product.name}
-              className="w-16 h-16 rounded-lg object-cover"
-            />
-            <div>
-              <p className="font-semibold text-foreground">{product.name}</p>
-              <p className="text-sm text-muted-foreground">{product.category}</p>
-            </div>
+            {link.productImage && (
+              <img
+                src={link.productImage}
+                alt={link.productName}
+                className="w-16 h-16 rounded-lg object-cover"
+              />
+            )}
+            <p className="font-semibold text-foreground">{link.productName}</p>
           </div>
         )}
 
@@ -138,6 +154,7 @@ const RateDelivery = () => {
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             rows={4}
+            maxLength={600}
             className="resize-none"
           />
         </div>
@@ -147,11 +164,11 @@ const RateDelivery = () => {
           variant="hero"
           size="xl"
           className="w-full"
-          disabled={rating === 0}
-          onClick={handleSubmit}
+          disabled={rating === 0 || sending}
+          onClick={() => void handleSubmit()}
         >
           <Send className="w-5 h-5" />
-          Enviar valoración
+          {sending ? "Enviando..." : "Enviar valoración"}
         </Button>
       </div>
     </div>

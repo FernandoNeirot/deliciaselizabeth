@@ -1,9 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { Star } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { getReviews } from "@/services/reviewService";
 import type { Review } from "@/types/review";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 
@@ -89,19 +87,14 @@ const TestimonialCard = ({ testimonial, index, isVisible }: { testimonial: Displ
   </div>
 );
 
-const TestimonialsSection = () => {
-  const [dynamicReviews, setDynamicReviews] = useState<DisplayTestimonial[]>([]);
+const TestimonialsSection = ({ reviews = [] }: { reviews?: Review[] }) => {
+  const dynamicReviews = reviews.map(reviewToTestimonial);
   const { ref: titleRef, isVisible: titleVisible } = useScrollAnimation();
   const { ref: cardsRef, isVisible: cardsVisible } = useScrollAnimation(0.1);
 
-  useEffect(() => {
-    const reviews = getReviews();
-    setDynamicReviews(reviews.map(reviewToTestimonial));
-  }, []);
-
-  const allTestimonials = dynamicReviews.length > 0
-    ? [...dynamicReviews, ...staticTestimonials]
-    : staticTestimonials;
+  // Con valoraciones reales aprobadas se muestran solo esas; los textos fijos son un respaldo
+  // mientras todavía no hay ninguna.
+  const allTestimonials = dynamicReviews.length > 0 ? dynamicReviews : staticTestimonials;
 
   const displayed = allTestimonials.slice(0, 4);
 

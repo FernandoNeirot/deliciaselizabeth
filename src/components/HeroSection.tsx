@@ -5,6 +5,7 @@ import { Link } from "@/lib/router";
 import { Button } from "@/components/ui/button";
 import { Star, Cake, ChevronLeft, ChevronRight } from "lucide-react";
 import { useCustomProducts } from "@/hooks/useProducts";
+import { SITE_STATS } from "@/lib/site";
 
 const baseSlides = [
   { src: "/assets/hero-bakery.webp", alt: "Pastelería artesanal - Delicias Elizabeth" },
@@ -31,6 +32,7 @@ const HeroSection = () => {
   );
   const [slides, setSlides] = useState(baseSlides);
   const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     const source = customHero.length > 0 ? customHero : baseSlides;
@@ -42,9 +44,11 @@ const HeroSection = () => {
   const prev = useCallback(() => setCurrent((i) => (i - 1 + slides.length) % slides.length), [slides.length]);
 
   useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (paused || reduceMotion) return;
     const timer = setInterval(next, 5000);
     return () => clearInterval(timer);
-  }, [next]);
+  }, [next, paused]);
 
   return (
     <section id="inicio" className="relative min-h-screen flex items-center bg-hero-gradient overflow-hidden">
@@ -89,40 +93,48 @@ const HeroSection = () => {
                 </Link>
               </Button>
               <Button variant="whatsapp" size="xl" asChild>
-                <a href="/presupuesto">
+                <Link to="/presupuesto">
                   <Cake className="w-5 h-5" />
                   Pedir Presupuesto
-                </a>
+                </Link>
               </Button>
             </div>
 
             {/* Stats */}
-            <div className="flex items-center justify-center lg:justify-start gap-8 mt-12">
-              <div className="text-center">
-                <span className="block text-3xl font-serif font-bold text-foreground">200+</span>
-                <span className="text-sm text-muted-foreground">Pedidos Entregados</span>
-              </div>
-              <div className="w-px h-12 bg-border" />
-              <div className="text-center">
-                <span className="block text-3xl font-serif font-bold text-foreground">5⭐</span>
-                <span className="text-sm text-muted-foreground">Calificación</span>
-              </div>
-              <div className="w-px h-12 bg-border" />
-              <div className="text-center">
-                <span className="block text-3xl font-serif font-bold text-foreground">2+</span>
-                <span className="text-sm text-muted-foreground">Años de Exp.</span>
-              </div>
-            </div>
+            <dl className="mt-10 grid grid-cols-3 divide-x divide-border max-w-md mx-auto lg:mx-0 lg:max-w-lg">
+              {[
+                { value: SITE_STATS.deliveredOrders, label: "Pedidos entregados" },
+                { value: SITE_STATS.rating, label: "Calificación" },
+                { value: SITE_STATS.yearsOfExperience, label: "Años de experiencia" },
+              ].map((stat) => (
+                <div key={stat.label} className="flex flex-col items-center px-2 sm:px-4 text-center">
+                  <dd className="order-1 text-2xl sm:text-3xl font-serif font-bold text-foreground">{stat.value}</dd>
+                  <dt className="order-2 mt-1 text-xs sm:text-sm leading-snug text-muted-foreground text-balance">{stat.label}</dt>
+                </div>
+              ))}
+            </dl>
           </div>
 
           {/* Hero Carousel */}
           <div className="relative animate-scale-in">
-            <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-elevated">
+            <div
+              className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-elevated"
+              onMouseEnter={() => setPaused(true)}
+              onMouseLeave={() => setPaused(false)}
+              onFocusCapture={() => setPaused(true)}
+              onBlurCapture={() => setPaused(false)}
+              role="region"
+              aria-roledescription="carrusel"
+              aria-label="Galería de tortas y postres"
+            >
               {slides.map((slide, index) => (
                 <img
                   key={slide.src}
                   src={slide.src}
                   alt={slide.alt}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  fetchPriority={index === 0 ? "high" : "auto"}
+                  decoding="async"
                   className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
                     index === current ? "opacity-100" : "opacity-0"
                   }`}
@@ -162,7 +174,7 @@ const HeroSection = () => {
             </div>
             
             {/* Floating badge */}
-            <div className="absolute -bottom-6 -left-6 bg-card p-4 rounded-2xl shadow-card animate-float">
+            <div className="absolute -bottom-6 left-2 md:-left-6 bg-card p-4 rounded-2xl shadow-card animate-float">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 bg-primary/20 rounded-full flex items-center justify-center">
                   <span className="text-2xl">🎂</span>

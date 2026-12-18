@@ -109,6 +109,12 @@
     @apply border-border;
   }
 
+  html,
+  body {
+    /* Evita scroll horizontal por elementos decorativos que sobresalen */
+    overflow-x: clip;
+  }
+
   body {
     @apply bg-background text-foreground font-sans;
     font-family: "Lato", sans-serif;

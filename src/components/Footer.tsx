@@ -1,7 +1,11 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { MessageCircle, MapPin, Phone } from "lucide-react";
+import { MapPin, Phone } from "lucide-react";
+import { Link } from "@/lib/router";
+import { INSTAGRAM_URL, whatsappUrl } from "@/lib/site";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
+import { trackWhatsAppClick } from "@/lib/analytics";
 
 const InstagramIcon = ({ className }: { className?: string }) => (
   <svg
@@ -36,8 +40,8 @@ const Footer = () => {
             {"\n"}¡Hagamos realidad el postre de tus sueños!
           </p>
           <Button variant="whatsapp" size="xl" asChild>
-            <a href="https://wa.me/5491169743145" target="_blank" rel="noopener noreferrer">
-              <MessageCircle className="w-5 h-5" />
+            <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" onClick={() => trackWhatsAppClick("footer_cta")}>
+              <WhatsAppIcon className="w-5 h-5" />
               Escríbeme por WhatsApp
             </a>
           </Button>
@@ -58,7 +62,8 @@ const Footer = () => {
             </p>
             <div className="flex gap-4">
               <a
-                href="https://www.instagram.com/delicias_elizabeth/"
+                href={INSTAGRAM_URL}
+                aria-label="Instagram de Delicias Elizabeth"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full bg-background/10 flex items-center justify-center hover:bg-primary transition-colors"
@@ -66,12 +71,14 @@ const Footer = () => {
                 <InstagramIcon className="w-5 h-5" />
               </a>
               <a
-                href="https://wa.me/5491169743145"
+                href={whatsappUrl()}
+                onClick={() => trackWhatsAppClick("footer_icon")}
+                aria-label="WhatsApp de Delicias Elizabeth"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full bg-background/10 flex items-center justify-center hover:bg-[#25D366] transition-colors"
               >
-                <MessageCircle className="w-5 h-5" />
+                <WhatsAppIcon className="w-5 h-5" />
               </a>
             </div>
           </div>
@@ -80,15 +87,18 @@ const Footer = () => {
           <div>
             <h4 className="font-semibold mb-4">Enlaces Rápidos</h4>
             <nav className="space-y-3">
-              <a href="#inicio" className="block text-background/60 hover:text-primary transition-colors">
+              <Link to="/" className="block text-background/60 hover:text-primary transition-colors">
                 Inicio
-              </a>
-              <a href="#productos" className="block text-background/60 hover:text-primary transition-colors">
+              </Link>
+              <Link to="/productos" className="block text-background/60 hover:text-primary transition-colors">
                 Productos
-              </a>
-              <a href="#sobre-mi" className="block text-background/60 hover:text-primary transition-colors">
+              </Link>
+              <Link to="/#sobre-mi" className="block text-background/60 hover:text-primary transition-colors">
                 Sobre Mí
-              </a>
+              </Link>
+              <Link to="/presupuesto" className="block text-background/60 hover:text-primary transition-colors">
+                Pedir Presupuesto
+              </Link>
               <a href="#contacto" className="block text-background/60 hover:text-primary transition-colors">
                 Contacto
               </a>
@@ -102,7 +112,7 @@ const Footer = () => {
               <div className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                 <span className="text-background/60">
-                  Avellaneda, Buenos Aires
+                  Wilde, Avellaneda · Envíos a CABA y GBA Sur
                 </span>
               </div>
               <div className="flex items-start gap-3">

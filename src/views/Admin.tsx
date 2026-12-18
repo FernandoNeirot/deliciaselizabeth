@@ -35,6 +35,7 @@ import {
   updateCustomProduct,
   useCustomProducts,
 } from "@/hooks/useProducts";
+import ReviewsPanel from "@/components/admin/ReviewsPanel";
 import { uploadProductImage } from "@/serverActions/uploadImage";
 import { slugify } from "@/lib/utils";
 import type { Product } from "@/data/products";
@@ -664,6 +665,8 @@ const Admin = () => {
               )}
             </div>
           </div>
+
+          <ReviewsPanel />
         </div>
       </main>
       <Footer />

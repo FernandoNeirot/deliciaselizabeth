@@ -14,6 +14,8 @@ const firebaseConfig = {
 };
 
 export const PRODUCTS_COLLECTION = "delicias-productos";
+export const REVIEWS_COLLECTION = "delicias-valoraciones";
+export const REVIEW_LINKS_COLLECTION = "delicias-enlaces-valoracion";
 export const PRODUCTS_STORAGE_PREFIX = "delicias-productos";
 
 function assertFirebaseConfig(): void {

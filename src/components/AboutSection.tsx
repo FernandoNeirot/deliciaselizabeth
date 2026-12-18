@@ -48,7 +48,7 @@ const AboutSection = () => {
   const [img1, img2, img3, img4] = aboutImages;
 
   return (
-    <section id="sobre-mi" className="py-20 bg-secondary/30">
+    <section id="sobre-mi" className="py-20 bg-secondary/30 overflow-hidden">
       <div className="container mx-auto px-4">
         <div className={`grid gap-12 items-center ${aboutImages.length > 0 ? "lg:grid-cols-2" : ""}`}>
           {/* Content */}
@@ -74,13 +74,13 @@ const AboutSection = () => {
               tus momentos especiales!
             </p>
 
-            <div className="grid grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
               {features.map((feature, i) => {
                 const Icon = feature.icon;
                 return (
                   <div
                     key={feature.title}
-                    className={`flex gap-4 scroll-animate stagger-${i + 1} ${textVisible ? "visible" : ""}`}
+                    className={`flex gap-4 items-start scroll-animate stagger-${i + 1} ${textVisible ? "visible" : ""}`}
                   >
                     <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0 group-hover:bg-primary/20 transition-colors">
                       <Icon className="w-6 h-6 text-primary" />

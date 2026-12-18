@@ -3,7 +3,10 @@
 import { useState, useCallback } from "react";
 import { useRouter } from "@/lib/router";
 import { Button } from "@/components/ui/button";
-import { Menu, X, Phone } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import { whatsappUrl } from "@/lib/site";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
+import { trackWhatsAppClick } from "@/lib/analytics";
 const logo = "/assets/logo.webp";
 
 
@@ -59,11 +62,11 @@ const Header = () => {
   );
 
   const navLinks = [
-    { href: "inicio", label: "Inicio" },
-    { href: "productos", label: "Productos" },
-    { href: "presupuesto", label: "Presupuesto" },
-    { href: "sobre-mi", label: "Sobre Mí" },
-    { href: "contacto", label: "Contacto" },
+    { href: "inicio", label: "Inicio", path: "/" },
+    { href: "productos", label: "Productos", path: "/productos" },
+    { href: "presupuesto", label: "Presupuesto", path: "/presupuesto" },
+    { href: "sobre-mi", label: "Sobre Mí", path: "/#sobre-mi" },
+    { href: "contacto", label: "Contacto", path: "#contacto" },
   ];
 
   return (
@@ -88,7 +91,7 @@ const Header = () => {
               {navLinks.map((link) => (
                 <a
                   key={link.href}
-                  href={`#${link.href}`}
+                  href={link.path}
                   className="text-muted-foreground hover:text-primary transition-colors duration-300 font-medium"
                   onClick={(e) => handleNavClick(e, link.href)}
                 >
@@ -100,8 +103,8 @@ const Header = () => {
             {/* CTA Button */}
             <div className="hidden lg:block">
               <Button variant="hero" size="lg" asChild>
-                <a href="https://wa.me/5491169743145" target="_blank" rel="noopener noreferrer">
-                  <Phone className="w-4 h-4" />
+                <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" onClick={() => trackWhatsAppClick("header")}>
+                  <WhatsAppIcon className="w-4 h-4" />
                   Contáctame
                 </a>
               </Button>
@@ -111,7 +114,8 @@ const Header = () => {
             <button
               className="lg:hidden p-2 text-foreground"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              aria-label="Toggle menu"
+              aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
+              aria-expanded={isMenuOpen}
             >
               {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -124,7 +128,7 @@ const Header = () => {
                 {navLinks.map((link) => (
                   <a
                     key={link.href}
-                    href={`#${link.href}`}
+                    href={link.path}
                     className="text-muted-foreground hover:text-primary transition-colors py-2 font-medium"
                     onClick={(e) => handleNavClick(e, link.href)}
                   >
@@ -132,8 +136,8 @@ const Header = () => {
                   </a>
                 ))}
                 <Button variant="hero" size="lg" className="mt-2" asChild>
-                  <a href="https://wa.me/5491169743145" target="_blank" rel="noopener noreferrer">
-                    <Phone className="w-4 h-4" />
+                  <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" onClick={() => trackWhatsAppClick("header")}>
+                    <WhatsAppIcon className="w-4 h-4" />
                     Contáctame
                   </a>
                 </Button>

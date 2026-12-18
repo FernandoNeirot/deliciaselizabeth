@@ -1,92 +1,106 @@
 /**
- * Review Service — placeholder con localStorage (SSR-safe).
- *
- * Para migrar a Next.js + API:
- *   - Reemplazá cada función por fetch() a /api/reviews y /api/delivery-links
- *   - O usá server actions en el App Router
+ * Valoraciones — panel de administración (Firestore, SDK cliente).
+ * Los clientes envían su valoración mediante Server Actions (ver serverActions/reviews.ts);
+ * acá solo opera la administradora autenticada.
  */
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  serverTimestamp,
+  updateDoc,
+  type DocumentData,
+  type Unsubscribe,
+} from "firebase/firestore";
+import { getFirestoreDb, REVIEWS_COLLECTION, REVIEW_LINKS_COLLECTION } from "@/lib/firebase/client";
+import { SITE_URL } from "@/lib/site";
+import type { DeliveryLink, Review } from "@/types/review";
 
-import type { Review, DeliveryLink } from "@/types/review";
-import { safeGet, safeSet, safeOrigin } from "@/lib/storage";
+function iso(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (value && typeof value === "object" && "toDate" in value) {
+    return (value as { toDate: () => Date }).toDate().toISOString();
+  }
+  return new Date(0).toISOString();
+}
 
-const REVIEWS_KEY = "delicias_reviews";
-const LINKS_KEY = "delicias_delivery_links";
+const newestFirst = <T extends { createdAt: string }>(items: T[]) =>
+  [...items].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
 
-// --- Delivery Links ---
-
-export function createDeliveryLink(productId: string, clientName: string): DeliveryLink {
-  const links = getDeliveryLinks();
-  const newLink: DeliveryLink = {
-    id: crypto.randomUUID(),
-    productId,
-    clientName,
-    createdAt: new Date().toISOString(),
-    used: false,
+function toReview(id: string, x: DocumentData): Review {
+  return {
+    id,
+    linkId: String(x.linkId ?? ""),
+    productId: String(x.productId ?? ""),
+    productName: String(x.productName ?? ""),
+    clientName: String(x.clientName ?? ""),
+    rating: Number(x.rating ?? 0),
+    comment: String(x.comment ?? ""),
+    createdAt: iso(x.createdAt),
+    approved: Boolean(x.approved),
   };
-  links.push(newLink);
-  safeSet(LINKS_KEY, links);
-  return newLink;
 }
 
-export function getDeliveryLinks(): DeliveryLink[] {
-  return safeGet<DeliveryLink[]>(LINKS_KEY, []);
+function toLink(id: string, x: DocumentData): DeliveryLink {
+  return {
+    id,
+    productId: String(x.productId ?? ""),
+    productName: String(x.productName ?? ""),
+    clientName: String(x.clientName ?? ""),
+    createdAt: iso(x.createdAt),
+    used: Boolean(x.used),
+  };
 }
 
-export function getDeliveryLink(id: string): DeliveryLink | undefined {
-  return getDeliveryLinks().find((l) => l.id === id);
-}
-
-export function markLinkAsUsed(id: string): void {
-  const links = getDeliveryLinks().map((l) =>
-    l.id === id ? { ...l, used: true } : l,
-  );
-  safeSet(LINKS_KEY, links);
-}
-
-// --- Reviews ---
-
-export function submitReview(
-  deliveryId: string,
+export async function createDeliveryLink(
   productId: string,
+  productName: string,
   clientName: string,
-  rating: number,
-  comment: string,
-): Review {
-  const reviews = getReviews();
-  const newReview: Review = {
-    id: crypto.randomUUID(),
-    deliveryId,
-    productId,
-    clientName,
-    rating,
-    comment,
-    createdAt: new Date().toISOString(),
-  };
-  reviews.push(newReview);
-  safeSet(REVIEWS_KEY, reviews);
-  markLinkAsUsed(deliveryId);
-  return newReview;
+): Promise<DeliveryLink> {
+  const data = { productId, productName, clientName, used: false };
+  const ref = await addDoc(collection(getFirestoreDb(), REVIEW_LINKS_COLLECTION), {
+    ...data,
+    createdAt: serverTimestamp(),
+  });
+  return { id: ref.id, ...data, createdAt: new Date().toISOString() };
 }
 
-export function getReviews(): Review[] {
-  return safeGet<Review[]>(REVIEWS_KEY, []);
+export function subscribeToDeliveryLinks(
+  onData: (links: DeliveryLink[]) => void,
+  onError?: (e: Error) => void,
+): Unsubscribe {
+  return onSnapshot(
+    collection(getFirestoreDb(), REVIEW_LINKS_COLLECTION),
+    (snap) => onData(newestFirst(snap.docs.map((d) => toLink(d.id, d.data())))),
+    (e) => onError?.(e),
+  );
 }
 
-export function getReviewsByProduct(productId: string): Review[] {
-  return getReviews().filter((r) => r.productId === productId);
+export function subscribeToReviews(
+  onData: (reviews: Review[]) => void,
+  onError?: (e: Error) => void,
+): Unsubscribe {
+  return onSnapshot(
+    collection(getFirestoreDb(), REVIEWS_COLLECTION),
+    (snap) => onData(newestFirst(snap.docs.map((d) => toReview(d.id, d.data())))),
+    (e) => onError?.(e),
+  );
 }
 
-export function getAverageRating(): number {
-  const reviews = getReviews();
-  if (reviews.length === 0) return 0;
-  return reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
+export async function setReviewApproved(id: string, approved: boolean): Promise<void> {
+  await updateDoc(doc(getFirestoreDb(), REVIEWS_COLLECTION, id), { approved });
 }
 
-/**
- * Genera la URL completa para enviar a la clienta.
- * En Next.js: leé NEXT_PUBLIC_SITE_URL en lugar de window.location.origin.
- */
+export async function deleteReview(id: string): Promise<void> {
+  await deleteDoc(doc(getFirestoreDb(), REVIEWS_COLLECTION, id));
+}
+
+export async function deleteDeliveryLink(id: string): Promise<void> {
+  await deleteDoc(doc(getFirestoreDb(), REVIEW_LINKS_COLLECTION, id));
+}
+
 export function generateReviewUrl(deliveryLinkId: string): string {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || safeOrigin();
-  return `${base}/valorar/${deliveryLinkId}`;
+  return `${SITE_URL}/valorar/${deliveryLinkId}`;
 }

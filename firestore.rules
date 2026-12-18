@@ -6,5 +6,16 @@ service cloud.firestore {
       allow read: if true;
       allow create, update, delete: if request.auth != null;
     }
+
+    // Valoraciones: los clientes las envían por Server Action (Admin SDK, ignora estas reglas).
+    // Desde el navegador solo la administradora autenticada puede leer y moderar.
+    match /delicias-valoraciones/{reviewId} {
+      allow read, update, delete: if request.auth != null;
+      allow create: if false;
+    }
+
+    match /delicias-enlaces-valoracion/{linkId} {
+      allow read, create, update, delete: if request.auth != null;
+    }
   }
 }

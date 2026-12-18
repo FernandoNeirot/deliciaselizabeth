@@ -1,9 +1,13 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { MessageCircle } from "lucide-react";
 
 import { type Product } from "@/data/products";
+import { Link } from "@/lib/router";
+import { productPath } from "@/lib/productSlug";
+import { whatsappUrl as buildWhatsappUrl } from "@/lib/site";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
+import { trackWhatsAppClick } from "@/lib/analytics";
 
 interface ProductCardProps {
   product: Product;
@@ -11,21 +15,25 @@ interface ProductCardProps {
 }
 
 const ProductCard = ({ product, showPrice = true }: ProductCardProps) => {
-  const whatsappMessage = encodeURIComponent(
-    `¡Hola! 👋 Me interesa el producto: ${product.name}. ¿Podrías darme más información?`
+  const whatsappUrl = buildWhatsappUrl(
+    `¡Hola! 👋 Me interesa el producto: ${product.name}. ¿Podrías darme más información?`,
   );
-  const whatsappUrl = `https://wa.me/5491169743145?text=${whatsappMessage}`;
+  const href = productPath(product);
 
   return (
     <div className="group bg-card rounded-2xl overflow-hidden shadow-soft hover:shadow-card transition-all duration-500 hover:-translate-y-2">
       {/* Image */}
       <div className="relative aspect-[4/5] overflow-hidden">
-        <img
-          src={product.image}
-          alt={product.name}
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-foreground/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+        <Link to={href} aria-label={`Ver ${product.name}`} className="block w-full h-full">
+          <img
+            src={product.image}
+            alt={`${product.name} - ${product.category} artesanal de Delicias Elizabeth`}
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+          />
+        </Link>
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-foreground/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
         
         {/* Price badge */}
         {showPrice && product.price && (
@@ -37,8 +45,8 @@ const ProductCard = ({ product, showPrice = true }: ProductCardProps) => {
         {/* Quick action on hover */}
         <div className="absolute bottom-4 left-4 right-4 transform translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500">
           <Button variant="whatsapp" className="w-full" asChild>
-            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-              <MessageCircle className="w-4 h-4" />
+            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackWhatsAppClick("product_card", product.name)}>
+              <WhatsAppIcon className="w-4 h-4" />
               Consultar
             </a>
           </Button>
@@ -51,7 +59,9 @@ const ProductCard = ({ product, showPrice = true }: ProductCardProps) => {
           {product.category}
         </span>
         <h3 className="font-serif font-semibold text-lg text-foreground mt-1 mb-2">
-          {product.name}
+          <Link to={href} className="hover:text-primary transition-colors">
+            {product.name}
+          </Link>
         </h3>
         <p className="text-sm text-muted-foreground line-clamp-2">
           {product.description}
@@ -60,8 +70,8 @@ const ProductCard = ({ product, showPrice = true }: ProductCardProps) => {
         {/* Mobile WhatsApp Button */}
         <div className="mt-4 md:hidden">
           <Button variant="whatsapp" size="sm" className="w-full" asChild>
-            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-              <MessageCircle className="w-4 h-4" />
+            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackWhatsAppClick("product_card", product.name)}>
+              <WhatsAppIcon className="w-4 h-4" />
               Pedir por WhatsApp
             </a>
           </Button>

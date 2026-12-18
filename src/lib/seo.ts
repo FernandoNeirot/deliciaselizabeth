@@ -6,8 +6,13 @@ export const SITE_LOCALE = "es_AR";
 export const DEFAULT_KEYWORDS = [
   "pastelería artesanal",
   "tortas personalizadas",
+  "tortas Wilde",
+  "tortas Avellaneda",
+  "pastelería GBA Sur",
+  "tortas CABA",
   "muffins",
   "postres",
+  "Wilde",
   "Avellaneda",
   "Buenos Aires",
   "Delicias Elizabeth",

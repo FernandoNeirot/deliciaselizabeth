@@ -17,6 +17,7 @@ export async function generateMetadata({
       "Contanos cómo fue tu experiencia con tu pedido de Delicias Elizabeth. Tu opinión nos ayuda a seguir mejorando.",
     path: `/valorar/${id}`,
     image: OG_IMAGES.valorar,
+    noIndex: true,
     keywords: [
       "valoración pedido",
       "opinión clientes",

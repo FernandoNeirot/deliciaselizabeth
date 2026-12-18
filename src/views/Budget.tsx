@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "@/lib/router";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
+import { whatsappUrl } from "@/lib/site";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -12,8 +13,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { MessageCircle, Cake, ArrowLeft, CalendarIcon, Clock } from "lucide-react";
+import { Cake, ArrowLeft, CalendarIcon, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
+import { trackWhatsAppClick } from "@/lib/analytics";
 
 
 const PORTIONS = [10, 15, 20, 25, 30, 40, 50];
@@ -53,7 +56,8 @@ const Budget = () => {
       `📅 Fecha: ${dateLabel} a las ${hour}`
     );
 
-    window.open(`https://wa.me/5491169743145?text=${message}`, "_blank", "noopener,noreferrer");
+    trackWhatsAppClick("budget_form");
+    window.open(`${whatsappUrl()}?text=${message}`, "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -187,7 +191,7 @@ const Budget = () => {
               disabled={!isValid}
               onClick={handleSubmit}
             >
-              <MessageCircle className="w-5 h-5" />
+              <WhatsAppIcon className="w-5 h-5" />
               Solicitar Presupuesto por WhatsApp
             </Button>
           </div>

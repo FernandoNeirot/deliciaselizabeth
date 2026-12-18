@@ -1,11 +1,30 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
-import toIco from "to-ico";
 
 const LOGO_PATH = path.resolve("public/assets/logo.webp");
 const APP_DIR = path.resolve("src/app");
 const PUBLIC_DIR = path.resolve("public");
+// Construye un .ico con imágenes PNG embebidas (sin dependencias externas).
+function toIco(pngs, sizes) {
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(pngs.length, 4);
+  let offset = 6 + 16 * pngs.length;
+  const entries = pngs.map((png, i) => {
+    const e = Buffer.alloc(16);
+    e.writeUInt8(sizes[i] >= 256 ? 0 : sizes[i], 0);
+    e.writeUInt8(sizes[i] >= 256 ? 0 : sizes[i], 1);
+    e.writeUInt16LE(1, 4);
+    e.writeUInt16LE(32, 6);
+    e.writeUInt32LE(png.length, 8);
+    e.writeUInt32LE(offset, 12);
+    offset += png.length;
+    return e;
+  });
+  return Buffer.concat([header, ...entries, ...pngs]);
+}
+
 const WHITE = { r: 255, g: 255, b: 255, alpha: 1 };
 
 async function logoOnWhite(size) {
@@ -32,8 +51,11 @@ async function generateFavicons() {
   }
 
   const faviconSizes = [16, 32, 48];
-  const faviconBuffers = await Promise.all(faviconSizes.map((size) => logoOnWhite(size)));
-  const faviconBuffer = await toIco(faviconBuffers);
+  const faviconBuffers = await Promise.all(faviconSizes.map(async (size) =>
+      // El decodificador de ICO de Next exige PNG en RGBA.
+      sharp(await logoOnWhite(size)).ensureAlpha().png().toBuffer(),
+    ));
+  const faviconBuffer = await toIco(faviconBuffers, faviconSizes);
   await writeFile(path.join(APP_DIR, "favicon.ico"), faviconBuffer);
   console.log("Created src/app/favicon.ico (fondo blanco)");
 }

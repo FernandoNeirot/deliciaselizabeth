@@ -6,6 +6,8 @@ import Header from "@/components/Header";
 import CategorySection from "@/components/CategorySection";
 import ProductCard from "@/components/ProductCard";
 import Footer from "@/components/Footer";
+import { Link } from "@/lib/router";
+import { CATEGORIES } from "@/lib/categories";
 import { useCustomProducts } from "@/hooks/useProducts";
 
 const normalizeCategoryId = (category: string) => {
@@ -56,6 +58,7 @@ const Products = () => {
               <input
                 type="text"
                 placeholder="Buscar productos..."
+                aria-label="Buscar productos"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-12 pr-10 py-3 rounded-full bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
@@ -63,6 +66,7 @@ const Products = () => {
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery("")}
+                  aria-label="Limpiar búsqueda"
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 >
                   <X className="w-4 h-4" />
@@ -71,6 +75,14 @@ const Products = () => {
             </div>
           </div>
         </div>
+
+        <nav aria-label="Categorías" className="container mx-auto px-4 pb-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          {CATEGORIES.map((c) => (
+            <Link key={c.id} to={`/categoria/${c.id}`} className="hover:text-primary underline-offset-4 hover:underline">
+              {c.title}
+            </Link>
+          ))}
+        </nav>
 
         <CategorySection
           onCategorySelect={setSelectedCategory}
