@@ -34,9 +34,9 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
-  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
-    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
-    : undefined,
+  verification: {
+    google: "yId4cR70DnkfUz4hPlcasX1_NKUsp0emSCZZVy_G9dk",
+  },
 };
 
 const jsonLd = {
